@@ -1,0 +1,175 @@
+﻿<html>
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, intital-scale=1">
+<style>
+#res{overflow-x:auto}
+@media (max-width:600px){
+#res table{maegin:0!
+important;font-size:14px!
+important}
+}
+</style>
+
+</head>
+<body dir="rtl" style="background:#f5f5f5;text-align:center;padding-top:40px;font-family:Arial">
+<h1 style="color:#1f4e79">دفتر اللبن</h1>
+
+<input id="nm" placeholder="الاسم" style="font-size:18px;width:130px">
+<input id="d1" placeholder="الجمعة" style="font-size:18px;width:70px">
+<input id="d2" placeholder="السبت" style="font-size:18px;width:70px">
+<input id="d3" placeholder="الحد" style="font-size:18px;width:70px">
+<input id="d4" placeholder="الاتنين" style="font-size:18px;width:70px">
+<input id="d5" placeholder="التلات" style="font-size:18px;width:70px">
+<input id="d6" placeholder="الاربع" style="font-size:18px;width:70px">
+<input id="d7" placeholder="الخميس" style="font-size:18px;width:70px">
+
+<select id="type" style="font-size:18px;width">
+
+<option value="31">جاموسى</option>
+
+<option value="20">بقرى</option>
+</select>
+
+
+<input id="pr" placeholder="السعر" style="font-size:18px;width:70px">
+<button onclick="addrow()">أضف</button>
+
+<button onclick="newweek()">اسبوع جديد</button>
+
+<button onclick="exp()">تصدير اكسل </button>
+
+<p id="res" style="font-size:20px;color:#008800"></p>
+
+<script>
+var rows=[];
+rows=JSON.parse(localStorage.getItem("milk")||"[]");
+show2();
+
+function addrow(){
+var nm=document.getElementById("nm").value;
+if(!nm){alert("اكتب الاسم");return;}
+var a=[];
+for(var i=1;i<=7;i++){
+a.push(Number(document.getElementById("d"+i).value)||0);
+}
+var s=0;
+for(var i=0;i<7;i++){s=s+a[i];}
+var p=Number(document.getElementById("pr").value)||0;
+
+var p=Number(document.getElementById("pr").value);
+if(!p){p=Number(document.getElementById("type").value);}
+
+var ty=document.getElementById("type").value;
+
+
+rows.push({n:nm,d:a,p:p,s:s,ty:ty});
+show2();
+localStorage.setItem("milk",JSON.stringify(rows));
+
+}
+
+function show2(){
+var t=0;
+var t1=0;
+var t2=0;
+
+var s='<table border="1" cellpadding="8" style="margin:auto;font-size:20px">';
+s+='<tr style="background:#1f4e79;color:#fff">';
+s+='<th>الاسم</th>';
+
+s+='<th>الجمعة</th>';
+s+='<th>السبت</th>';
+s+='<th>الحد</th>';
+s+='<th>الاتنين</th>';
+s+='<th>التلات</th>';
+s+='<th>الاربع</th>';
+s+='<th>الخميس</th>';
+s+='<th>الإجمالي</th>';
+s+='<th>السعر</th>';
+s+='<th>الصافي</th>';
+s+='<th></th><th></th></tr>';
+
+for(var i=0;i<rows.length;i++){
+s+='<tr><td>'+rows[i].n+'</td>';
+
+s+='<td>'+(rows[i].p=="20"?'بقرى' : 'جاموسى')+'</td>';
+
+for(var j=0;j<7;j++){s+='<td>'+rows[i].d[j]+'</td>';}
+s+='<td>'+rows[i].s.toFixed(2)+'</td>';
+s+='<td>'+rows[i].p+'</td>';
+
+s+='<td>'+(rows[i].s*rows[i].p).toFixed(2)+'</td>';
+
+s+='<td><button onclick="edit('+i+')">تعديل </button></td>';
+
+s+='<td><button onclick="hafz('+i+')">x</button></td></tr>';
+
+t+=rows[i].s*rows[i].p;
+if(rows[i].p==20){t2=t2+rows[i].s*rows[i].p;}
+else{t1=t1+rows[i].s*rows[i].p;}
+
+}
+s+='</table>';
+document.getElementById("res").innerHTML=s+'<br>'+t.toFixed(2)
+
++'<br>جاموسى :'+t1.toFixed(2)
+
++'<br>بقرى :'+t2.toFixed(2);
+}
+
+function hafz(i){
+rows.splice(i,1);
+localStorage.setItem("milk",JSON.stringify(rows));
+show2();
+}
+
+function edit(i){
+document.getElementById("nm").value=rows[i].n;
+for(var j=0;j<7;j++){document.getElementById("d"+(j+1)).value=rows[i].d[j];}
+
+document.getElementById("pr").value=rows[i].p;
+hafz(i);}
+
+
+function newweek(){
+
+for(var i=0;i<rows.length;i++){rows[i].s=0;
+
+rows[i].d=[0,0,0,0,0,0,0];}
+localStorage.setItem("milk",JSON.stringify(rows));
+show2();
+}
+
+function exp(){
+var s="";
+
+for(var i in rows){
+var r=rows[i],t=0;
+for(var j=0;j<7;j++){t+=Number(r.d[j]);}
+s+=r.n+","+r.d[0]+","+r.d[1]+","+r.d[2]+",";
+s+=r.d[3]+","+r.d[4]+","+r.d[5]+","+r.d[6];
+s+=","+t+","+r.p+","+(t*r.p)+"\n";
+}
+
+var th=document.getElementsByTagName("th")
+var h="";
+for(var k=0;k<11;k++)
+{h+=th[k].innerHTML+",";}
+s=h+String.fromCharCode(10)+s;
+
+
+
+var b=new Blob([String.fromCharCode(65279)+s],
+{type:"text/csv;charest=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(b);
+a.download="milk3.csv";
+document.body.appendChild(a);
+a.click();
+}
+
+
+</script>
+
+</body>
+</html>  
